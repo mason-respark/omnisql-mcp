@@ -4,6 +4,7 @@ import { PoolConnection as MySqlPoolConnection } from 'mysql2/promise';
 import sql from 'mssql';
 import { Transaction, TransactionResult, DatabaseConnection } from '../types.js';
 import { ConnectionPoolManager } from '../pools/connection-pool.js';
+import { isMysqlCompatible } from '../utils.js';
 
 interface ActiveTransaction {
   transaction: Transaction;
@@ -53,7 +54,7 @@ export class TransactionManager {
         await pgClient.query('BEGIN');
         client = pgClient;
         type = 'postgres';
-      } else if (driver.includes('mysql') || driver.includes('mariadb')) {
+      } else if (isMysqlCompatible(driver)) {
         const mysqlPool = poolEntry.pool as import('mysql2/promise').Pool;
         const mysqlConn = await mysqlPool.getConnection();
         await mysqlConn.beginTransaction();
