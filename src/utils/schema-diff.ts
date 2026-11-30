@@ -1,4 +1,5 @@
 import { SchemaDiff, TableDiff, ColumnDiff, DiffSummary } from '../types.js';
+import { isMysqlCompatible } from '../utils.js';
 
 interface TableSchema {
   tableName: string;
@@ -289,7 +290,7 @@ export function generateMigrationScript(diff: SchemaDiff, driver: string): strin
             lines.push(
               `ALTER TABLE ${tableDiff.tableName} ALTER COLUMN ${colDiff.columnName} TYPE ${colDiff.targetType};`
             );
-          } else if (driverLower.includes('mysql')) {
+          } else if (isMysqlCompatible(driverLower)) {
             lines.push(
               `ALTER TABLE ${tableDiff.tableName} MODIFY COLUMN ${colDiff.columnName} ${colDiff.targetType};`
             );

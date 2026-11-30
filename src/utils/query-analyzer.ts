@@ -1,4 +1,5 @@
 import { ExplainResult, QueryPlanNode } from '../types.js';
+import { isMysqlCompatible } from '../utils.js';
 
 /**
  * Build EXPLAIN query based on database driver
@@ -17,7 +18,7 @@ export function buildExplainQuery(
     if (format === 'json') options.push('FORMAT JSON');
     const optionStr = options.length > 0 ? `(${options.join(', ')})` : '';
     return `EXPLAIN ${optionStr} ${query}`;
-  } else if (driverLower.includes('mysql') || driverLower.includes('mariadb')) {
+  } else if (isMysqlCompatible(driverLower)) {
     if (format === 'json') {
       return `EXPLAIN FORMAT=JSON ${query}`;
     }
@@ -49,7 +50,7 @@ export function parseExplainOutput(
 
   if (driverLower.includes('postgres')) {
     return parsePostgresExplain(output, query, format);
-  } else if (driverLower.includes('mysql') || driverLower.includes('mariadb')) {
+  } else if (isMysqlCompatible(driverLower)) {
     return parseMysqlExplain(output, query, format);
   } else if (driverLower.includes('sqlite')) {
     return parseSqliteExplain(output, query);
