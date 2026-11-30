@@ -4,7 +4,7 @@ import mysql, { Pool as MySqlPool } from 'mysql2/promise';
 import sql, { ConnectionPool as MssqlPool } from 'mssql';
 import { DatabaseConnection, PoolConfig, PoolStats } from '../types.js';
 import { getIamAuth, mintIamAuthToken } from '../iam-auth.js';
-import { getNestedDriverProps, isMysqlCompatible } from '../utils.js';
+import { getNestedDriverProps } from '../utils.js';
 
 const DEFAULT_POOL_CONFIG: PoolConfig = {
   min: 2,
@@ -80,7 +80,7 @@ export class ConnectionPoolManager {
     try {
       if (this.isPostgresCompatible(driver)) {
         return await this.createPostgresPool(connection);
-      } else if (isMysqlCompatible(driver)) {
+      } else if (driver.includes('mysql') || driver.includes('mariadb')) {
         return await this.createMysqlPool(connection);
       } else if (driver.includes('mssql') || driver.includes('sqlserver')) {
         return await this.createMssqlPool(connection);

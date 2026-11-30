@@ -6,8 +6,6 @@ import {
   sanitizeIdentifier,
   getTestQuery,
   readPrefixedEnv,
-  isMysqlCompatible,
-  buildListTablesQuery,
 } from '../src/utils.js';
 
 describe('readPrefixedEnv', () => {
@@ -207,23 +205,5 @@ describe('getTestQuery', () => {
 
   it('should return default query for unknown driver', () => {
     expect(getTestQuery('unknown')).toContain('SELECT');
-  });
-});
-
-describe('isMysqlCompatible', () => {
-  it('matches MySQL-protocol drivers including Doris', () => {
-    for (const d of ['mysql8', 'mysql', 'MariaDB', 'doris']) {
-      expect(isMysqlCompatible(d)).toBe(true);
-    }
-  });
-
-  it('rejects non-MySQL drivers', () => {
-    for (const d of ['postgres-jdbc', 'com_clickhouse', 'mssql', 'sqlite']) {
-      expect(isMysqlCompatible(d)).toBe(false);
-    }
-  });
-
-  it('builds the MySQL information_schema table listing for Doris', () => {
-    expect(buildListTablesQuery('doris')).toContain('information_schema.TABLES');
   });
 });

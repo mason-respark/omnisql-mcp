@@ -21,7 +21,6 @@ import {
   buildListTablesQuery,
   convertToCSV,
   getNestedDriverProps,
-  isMysqlCompatible,
 } from './utils.js';
 import { IamAuthError, isAuroraIamConnection, getIamAuth, mintIamAuthToken } from './iam-auth.js';
 
@@ -215,14 +214,14 @@ export class WorkspaceClient {
       driver.includes('microsoft')
     ) {
       return this.executeSQLServerQuery(connection, query);
-    } else if (isMysqlCompatible(driver)) {
+    } else if (driver.includes('mysql') || driver.includes('mariadb')) {
       return this.executeMySQLQuery(connection, query);
     } else if (driver.includes('clickhouse')) {
       return this.executeClickHouseQuery(connection, query);
     } else {
       const nativeDrivers =
         'PostgreSQL (+ CockroachDB, TimescaleDB, Redshift, YugabyteDB, Supabase, Neon, Citus, AlloyDB), ' +
-        'MySQL/MariaDB/Doris, SQL Server (MSSQL), SQLite, ClickHouse';
+        'MySQL/MariaDB, SQL Server (MSSQL), SQLite, ClickHouse';
       throw new Error(
         `Database driver "${connection.driver}" is not supported. ` +
           `Natively supported drivers: ${nativeDrivers}. ` +

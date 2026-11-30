@@ -229,16 +229,6 @@ export function formatError(error: unknown): string {
 }
 
 /**
- * Check if a driver speaks the MySQL wire protocol and SQL dialect closely enough
- * to use the mysql2 client. Apache Doris (DBeaver driver id "doris") serves the
- * MySQL protocol on its FE query port (default 9030).
- */
-export function isMysqlCompatible(driver: string): boolean {
-  const d = driver.toLowerCase();
-  return d.includes('mysql') || d.includes('mariadb') || d.includes('doris');
-}
-
-/**
  * Get test query based on database driver
  */
 export function getTestQuery(driver: string): string {
@@ -246,7 +236,7 @@ export function getTestQuery(driver: string): string {
 
   if (driverLower.includes('postgresql') || driverLower.includes('postgres')) {
     return 'SELECT version();';
-  } else if (isMysqlCompatible(driverLower)) {
+  } else if (driverLower.includes('mysql')) {
     return 'SELECT version();';
   } else if (driverLower.includes('clickhouse')) {
     return 'SELECT version();';
@@ -291,7 +281,7 @@ export function buildSchemaQuery(driver: string, tableName: string): string {
       WHERE table_name = '${safeTableName}'
       ORDER BY ordinal_position;
     `;
-  } else if (isMysqlCompatible(driverLower)) {
+  } else if (driverLower.includes('mysql')) {
     return `
       SELECT
         COLUMN_NAME as column_name,
@@ -382,7 +372,7 @@ export function buildListTablesQuery(
 
     query += ` ORDER BY table_schema, table_name;`;
     return query;
-  } else if (isMysqlCompatible(driverLower)) {
+  } else if (driverLower.includes('mysql')) {
     let query = `
       SELECT
         TABLE_NAME as table_name,
